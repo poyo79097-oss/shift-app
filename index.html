@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="マネプラ">
+<title>マネプラ</title>
+<style>
+  :root {
+    --primary: #ff6b00;
+    --primary-dark: #e05a00;
+    --primary-light: #ff9a4d;
+    --secondary: #1a1a2e;
+    --accent: #ffd700;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --bg: #f5f5f0;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --text-light: #6b7280;
+    --border: #e5e7eb;
+    --practice: #fff3e0;
+    --practice-text: #e05a00;
+    --official: #fef3c7;
+    --official-text: #92400e;
+    --match: #dcfce7;
+    --match-text: #166534;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kino Gothic ProN', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+  /* 芝生テクスチャ風背景 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 18px,
+        rgba(0,120,0,0.03) 18px,
+        rgba(0,120,0,0.03) 20px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 18px,
+        rgba(0,120,0,0.03) 18px,
+        rgba(0,120,0,0.03) 20px
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+  .section, .header, .tabs { position: relative; z-index: 1; }
+  /* ヘッダー */
+  .header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: white;
+    padding: 14px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .header-logo {
+    width: 38px; height: 38px;
+    background: var(--primary);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 2px 8px rgba(255,107,0,0.5);
+  }
+  .header h1 { font-size: 20px; font-weight: 800; letter-spacing: 1px; }
+  .header h1 span { color: var(--accent); }
+  .header p { font-size: 11px; opacity: 0.6; margin-top: 1px; }
+  .header-badge {
+    background: var(--primary);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* タブ */
+  .tabs {
+    display: flex;
+    background: #16213e;
+    position: sticky;
+    top: 66px;
+    z-index: 99;
+    overflow-x: auto;
+    padding: 0 4px;
+  }
+  .tab {
+    flex: 1;
+    min-width: 70px;
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--primary);
+    font-weight: 800;
+  }
+  .tab-icon { font-size: 18px; display: block; margin-bottom: 2px; }
+
+  /* セクション */
+  .section { display: none; padding: 16px; }
+  .section.active { display: block; }
+
+  /* カード */
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    border: 1px solid rgba(255,107,0,0.08);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 16px 16px 0 0;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* 月選択 */
+  .month-selector {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #1a1a2e, #0f3460);
+    border-radius: 12px;
+    padding: 10px 16px;
+  }
+  .month-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--primary);
+    background: transparent;
+    color: var(--primary);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    transition: all 0.2s;
+  }
+  .month-btn:active { background: var(--primary); color: white; }
+  .month-display {
+    font-size: 22px;
+    font-weight: 800;
+    color: white;
+    letter-spacing: 1px;
+  }
+
+  /* カレンダー */
+  .calendar {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .calendar th {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-light);
+    padding: 4px 0;
+    font-weight: 600;
+  }
+  .calendar th:first-child { color: #ef4444; }
+  .calendar th:last-child { color: #3b82f6; }
+  .calendar td {
+    padding: 2px;
+    text-align: center;
+    vertical-align: top;
+  }
+  .day-cell {
+    min-height: 48px;
+    border-radius: 8px;
+    padding: 4px 2px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.15s;
+    border: 2px solid transparent;
+  }
+  .day-cell:active { transform: scale(0.95); }
+  .day-num {
+    font-size: 13px;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .day-label {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 4px;
+    display: inline-block;
+    line-height: 1.4;
+  }
+  .day-cell.practice { background: var(--practice); }
+  .day-cell.practice .day-num { color: var(--practice-text); }
+  .day-cell.official { background: var(--official); }
+  .day-cell.official .day-num { color: var(--official-text); }
+  .day-cell.match { background: var(--match); }
+  .day-cell.match .day-num { color: var(--match-text); }
+  .day-cell.none { background: transparent; }
+  .day-cell.today { border-color: var(--primary); }
+  .sun .day-num { color: #ef4444; }
+  .sat .day-num { color: #3b82f6; }
+
+  /* 凡例 */
+  .legend {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--text-light);
+  }
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+  }
+
+  /* ボタン */
+  .btn {
+    padding: 13px 20px;
+    border-radius: 12px;
+    border: none;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.3px;
+  }
+  .btn:active { transform: scale(0.96); opacity: 0.9; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    box-shadow: 0 4px 14px rgba(255,107,0,0.4);
+  }
+  .btn-secondary {
+    background: linear-gradient(135deg, #1a1a2e, #0f3460);
+    color: white;
+    box-shadow: 0 4px 14px rgba(26,26,46,0.35);
+  }
+  .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+  .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); font-weight: 700; }
+  .btn-block { width: 100%; justify-content: center; }
+  .btn-generate {
+    background: linear-gradient(135deg, #ff6b00, #ffd700);
+    color: #1a1a2e;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 16px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(255,107,0,0.45);
+    letter-spacing: 1px;
+  }
+
+  /* マネージャーカード */
+  .manager-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 3px 14px rgba(0,0,0,0.09);
+    border-left: 5px solid var(--primary);
+    position: relative;
+    overflow: hidden;
+  }
+  .manager-card::after {
+    content: '⚽';
+    position: absolute;
+    right: -6px; top: -6px;
+    font-size: 40px;
+    opacity: 0.05;
+  }
+  .manager-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .manager-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .manager-grade {
+    font-size: 11px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+  }
+  .ng-dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .ng-badge {
+    background: linear-gradient(135deg, #fee2e2, #fecaca);
+    color: #991b1b;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-weight: 600;
+    border: 1px solid #fca5a5;
+  }
+
+  /* フォーム */
+  .form-group { margin-bottom: 12px; }
+  .form-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-light);
+    margin-bottom: 4px;
+    display: block;
+  }
+  .form-input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--text);
+    background: #fafafa;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  .form-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(255,107,0,0.1);
+  }
+  .form-select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--text);
+    background: #fafafa;
+    -webkit-appearance: none;
+    font-weight: 500;
+  }
+
+  /* NG日選択カレンダー */
+  .ng-calendar {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+  }
+  .ng-calendar th {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-light);
+    padding: 4px 0;
+  }
+  .ng-calendar td { padding: 2px; text-align: center; }
+  .ng-day {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: white;
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    color: var(--text);
+  }
+  .ng-day.ng {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border-color: var(--primary);
+    color: white;
+    box-shadow: 0 2px 8px rgba(255,107,0,0.4);
+  }
+  .ng-day.no-practice {
+    color: var(--border);
+    border-color: var(--border);
+    cursor: default;
+  }
+  .ng-day.empty { border: none; background: none; cursor: default; }
+
+  /* 結果 */
+  .result-calendar {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 3px;
+  }
+  .result-calendar th {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-light);
+    padding: 4px 0;
+    font-weight: 600;
+  }
+  .result-day {
+    border-radius: 8px;
+    padding: 4px 2px;
+    min-height: 54px;
+    font-size: 10px;
+    vertical-align: top;
+    text-align: center;
+  }
+  .result-day .r-date {
+    font-size: 12px;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .result-day .r-name {
+    font-size: 9px;
+    line-height: 1.3;
+    display: block;
+  }
+  .result-day.r-practice { background: var(--practice); border-left: 2px solid var(--primary); }
+  .result-day.r-official { background: var(--official); border-left: 2px solid #f59e0b; }
+  .result-day.r-match { background: var(--match); border-left: 2px solid #10b981; }
+
+  /* 統計 */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .stat-card {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .stat-name {
+    font-size: 12px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 3px;
+  }
+  .stat-num { font-weight: 800; color: var(--accent); }
+
+  /* モーダル */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 24px 24px 0 0;
+    padding: 20px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    border-top: 4px solid var(--primary);
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+  .modal-title {
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 16px;
+    color: var(--text);
+    letter-spacing: 0.3px;
+  }
+
+  /* トースト */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: linear-gradient(135deg, #1a1a2e, #0f3460);
+    color: white;
+    padding: 11px 22px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 300;
+    white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,107,0,0.3);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ボトムナビ */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: white;
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nav-item {
+    flex: 1;
+    padding: 8px 4px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-icon { font-size: 22px; display: block; }
+  .nav-label { font-size: 10px; color: var(--text-light); }
+  .nav-item.active .nav-label { color: var(--primary); font-weight: 700; }
+
+  /* ユーティリティ */
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
+  .text-center { text-align: center; }
+  .text-sm { font-size: 12px; color: var(--text-light); }
+  .mt-8 { margin-top: 8px; }
+  .mt-12 { margin-top: 12px; }
+  .flex { display: flex; }
+  .gap-8 { gap: 8px; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .balance-positive { color: #10b981; font-weight: 700; }
+  .balance-negative { color: #ef4444; font-weight: 700; }
+
+  /* 出力プレビュー */
+  #outputCanvas { display: none; }
+  .output-preview {
+    width: 100%;
+    border-radius: 12px;
+    margin-top: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .share-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  /* 進捗バー */
+  .progress-bar {
+    background: var(--border);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 4px;
+    transition: width 0.5s;
+  }
+
+  /* 空状態 */
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--text-light);
+  }
+  .empty-icon { font-size: 52px; margin-bottom: 14px; }
+  .empty-text { font-size: 14px; font-weight: 500; line-height: 1.6; }
+
+  /* セクション背景 */
+  .section { background: transparent; }
+
+  /* サマリーカード強調 */
+  .summary-num {
+    font-size: 28px;
+    font-weight: 800;
+  }
+  /* 生成ボタンエリア */
+  .generate-area {
+    background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+  }
+  .generate-area p {
+    color: rgba(255,255,255,0.6);
+    font-size: 12px;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="header-logo">⚽</div>
+    <div>
+      <h1><span>マネ</span>プラ</h1>
+      <p>シフト自動最適化</p>
+    </div>
+  </div>
+  <div class="header-badge">SOCCER</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('schedule')">
+    <span class="tab-icon">📅</span>予定
+  </div>
+  <div class="tab" onclick="switchTab('managers')">
+    <span class="tab-icon">👥</span>マネ
+  </div>
+  <div class="tab" onclick="switchTab('generate')">
+    <span class="tab-icon">⚡</span>生成
+  </div>
+  <div class="tab" onclick="switchTab('result')">
+    <span class="tab-icon">📋</span>結果
+  </div>
+</div>
+
+<!-- ========== 予定タブ ========== -->
+<div id="tab-schedule" class="section active">
+  <div class="card">
+    <div class="card-title">📅 対象月を選択</div>
+    <div class="month-selector">
+      <button class="month-btn" onclick="changeMonth(-1)">‹</button>
+      <div class="month-display" id="monthDisplay"></div>
+      <button class="month-btn" onclick="changeMonth(1)">›</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📌 日程種別を設定</div>
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-dot" style="background:var(--practice)"></div>
+        <span>通常部活</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:var(--official)"></div>
+        <span>公式戦</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:var(--match)"></div>
+        <span>公式外試合</span>
+      </div>
+    </div>
+    <p class="text-sm" style="margin-bottom:10px;">日付をタップして種別を切り替え</p>
+    <table class="calendar" id="scheduleCalendar"></table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 今月の予定サマリー</div>
+    <div id="scheduleSummary"></div>
+  </div>
+</div>
+
+<!-- ========== マネタブ ========== -->
+<div id="tab-managers" class="section">
+  <div id="managerList"></div>
+  <button class="btn btn-primary btn-block" onclick="openAddManager()">
+    ＋ マネージャーを追加
+  </button>
+
+  <div class="card mt-12">
+    <div class="card-title">📊 前月繰越バランス</div>
+    <p class="text-sm" style="margin-bottom:8px;">今月の割当に影響します（プラスは多め→今月少なく調整）</p>
+    <div id="balanceList"></div>
+  </div>
+</div>
+
+<!-- ========== 生成タブ ========== -->
+<div id="tab-generate" class="section">
+  <div class="card">
+    <div class="card-title">⚙️ 生成設定</div>
+    <div class="form-group">
+      <label class="form-label">通常部活日の必要人数</label>
+      <select class="form-select" id="practiceCount">
+        <option value="3">3人（全員）</option>
+        <option value="2">2人</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">公式外試合の必要人数</label>
+      <select class="form-select" id="matchCount">
+        <option value="all">全員</option>
+        <option value="4">4人</option>
+        <option value="5">5人</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">✅ 生成前チェック</div>
+    <div id="preCheckList"></div>
+  </div>
+
+  <div class="generate-area">
+    <button class="btn btn-generate btn-block" onclick="generateShift()" id="generateBtn">
+      ⚡ シフトを自動生成
+    </button>
+    <p>都合・公平性・ペア偏りを自動で最適化</p>
+  </div>
+  <button class="btn btn-outline btn-block" onclick="generateShift(true)">
+    🔄 再生成（別パターン）
+  </button>
+</div>
+
+<!-- ========== 結果タブ ========== -->
+<div id="tab-result" class="section">
+  <div id="resultContent">
+    <div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <div class="empty-text">まだシフトが生成されていません<br>「生成」タブからシフトを作成してください</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== マネ追加モーダル ========== -->
+<div class="modal-overlay" id="managerModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="managerModalTitle">マネージャーを追加</div>
+    <div class="form-group">
+      <label class="form-label">名前</label>
+      <input class="form-input" id="managerName" placeholder="例：田中 花子" type="text">
+    </div>
+    <div class="form-group">
+      <label class="form-label">学年</label>
+      <select class="form-select" id="managerGrade">
+        <option value="1">1年生</option>
+        <option value="2">2年生</option>
+        <option value="3">3年生</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">都合悪い日（タップで選択）</label>
+      <table class="ng-calendar" id="ngCalendar"></table>
+    </div>
+    <div style="display:flex; gap:8px; margin-top:4px;">
+      <button class="btn btn-outline" style="flex:1" onclick="closeModal('managerModal')">キャンセル</button>
+      <button class="btn btn-primary" style="flex:1" onclick="saveManager()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 日程種別モーダル ========== -->
+<div class="modal-overlay" id="dayModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="dayModalTitle">日程種別を選択</div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button class="btn" style="background:var(--bg);color:var(--text);justify-content:flex-start;border:2px solid var(--border);" onclick="setDayType('none')">
+        ❌ 部活なし
+      </button>
+      <button class="btn" style="background:var(--practice);color:var(--practice-text);justify-content:flex-start;border:2px solid #bfdbfe;" onclick="setDayType('practice')">
+        🏃 通常部活
+      </button>
+      <button class="btn" style="background:var(--official);color:var(--official-text);justify-content:flex-start;border:2px solid #fbcfe8;" onclick="setDayType('official')">
+        🏆 公式戦（全員参加）
+      </button>
+      <button class="btn" style="background:var(--match);color:var(--match-text);justify-content:flex-start;border:2px solid #bbf7d0;" onclick="setDayType('match')">
+        ⚽ 公式外試合
+      </button>
+    </div>
+    <div class="divider"></div>
+    <button class="btn btn-outline btn-block" onclick="closeModal('dayModal')">キャンセル</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas id="outputCanvas"></canvas>
+
+<script>
+// ===== データ ===========================
+let state = {
+  year: new Date().getFullYear(),
+  month: new Date().getMonth(),
+  schedule: {},    // "YYYY-MM-DD": "practice"|"official"|"match"|"none"
+  managers: [],    // {id, name, grade, ngDates:[], balance:0}
+  shift: null,     // 生成結果
+  editingManagerId: null,
+  selectedDay: null,
+};
+
+// ===== 初期化 ===========================
+window.onload = () => {
+  loadData();
+  renderAll();
+};
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem('shiftApp_v2');
+    if (saved) {
+      const d = JSON.parse(saved);
+      state.year = d.year ?? state.year;
+      state.month = d.month ?? state.month;
+      state.schedule = d.schedule ?? {};
+      state.managers = d.managers ?? [];
+      state.shift = d.shift ?? null;
+    }
+  } catch(e) {}
+}
+
+function saveData() {
+  localStorage.setItem('shiftApp_v2', JSON.stringify({
+    year: state.year,
+    month: state.month,
+    schedule: state.schedule,
+    managers: state.managers,
+    shift: state.shift,
+  }));
+}
+
+function renderAll() {
+  renderMonthDisplay();
+  renderScheduleCalendar();
+  renderScheduleSummary();
+  renderManagerList();
+  renderBalanceList();
+  renderPreCheck();
+  if (state.shift) renderResult();
+}
+
+// ===== タブ ===========================
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (tab === 'generate') renderPreCheck();
+  if (tab === 'result' && state.shift) renderResult();
+}
+
+// ===== 月 ===========================
+function changeMonth(delta) {
+  state.month += delta;
+  if (state.month > 11) { state.month = 0; state.year++; }
+  if (state.month < 0) { state.month = 11; state.year--; }
+  saveData();
+  renderAll();
+}
+
+function renderMonthDisplay() {
+  document.getElementById('monthDisplay').textContent =
+    `${state.year}年${state.month + 1}月`;
+}
+
+// ===== スケジュールカレンダー ===========================
+function getDaysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+function getFirstDay(y, m) { return new Date(y, m, 1).getDay(); }
+function dateKey(y, m, d) {
+  return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+function getToday() {
+  const t = new Date();
+  return dateKey(t.getFullYear(), t.getMonth(), t.getDate());
+}
+
+function renderScheduleCalendar() {
+  const cal = document.getElementById('scheduleCalendar');
+  const days = getDaysInMonth(state.year, state.month);
+  const firstDay = getFirstDay(state.year, state.month);
+  const today = getToday();
+  let html = '<tr>';
+  ['日','月','火','水','木','金','土'].forEach(d => {
+    html += `<th>${d}</th>`;
+  });
+  html += '</tr><tr>';
+  for (let i = 0; i < firstDay; i++) html += '<td></td>';
+  let col = firstDay;
+  for (let d = 1; d <= days; d++) {
+    const key = dateKey(state.year, state.month, d);
+    const type = state.schedule[key] || 'none';
+    const isToday = key === today;
+    const dow = (firstDay + d - 1) % 7;
+    const isSun = dow === 0, isSat = dow === 6;
+    let typeLabel = '', typeCls = '';
+    if (type === 'practice') { typeLabel = '部活'; typeCls = 'practice'; }
+    else if (type === 'official') { typeLabel = '公式'; typeCls = 'official'; }
+    else if (type === 'match') { typeLabel = '試合'; typeCls = 'match'; }
+    const sunCls = isSun ? 'sun' : (isSat ? 'sat' : '');
+    html += `<td class="${sunCls}">
+      <div class="day-cell ${typeCls} ${isToday?'today':''}" onclick="openDayModal(${d})">
+        <span class="day-num">${d}</span>
+        ${typeLabel ? `<span class="day-label">${typeLabel}</span>` : ''}
+      </div>
+    </td>`;
+    col++;
+    if (col % 7 === 0 && d < days) html += '</tr><tr>';
+  }
+  while (col % 7 !== 0) { html += '<td></td>'; col++; }
+  html += '</tr>';
+  cal.innerHTML = html;
+}
+
+function renderScheduleSummary() {
+  const days = getDaysInMonth(state.year, state.month);
+  let practice = 0, official = 0, match = 0;
+  for (let d = 1; d <= days; d++) {
+    const type = state.schedule[dateKey(state.year, state.month, d)] || 'none';
+    if (type === 'practice') practice++;
+    else if (type === 'official') official++;
+    else if (type === 'match') match++;
+  }
+  document.getElementById('scheduleSummary').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">
+      <div style="background:var(--practice);border-radius:8px;padding:10px;">
+        <div style="font-size:22px;font-weight:700;color:var(--practice-text)">${practice}</div>
+        <div style="font-size:11px;color:var(--practice-text)">通常部活</div>
+      </div>
+      <div style="background:var(--official);border-radius:8px;padding:10px;">
+        <div style="font-size:22px;font-weight:700;color:var(--official-text)">${official}</div>
+        <div style="font-size:11px;color:var(--official-text)">公式戦</div>
+      </div>
+      <div style="background:var(--match);border-radius:8px;padding:10px;">
+        <div style="font-size:22px;font-weight:700;color:var(--match-text)">${match}</div>
+        <div style="font-size:11px;color:var(--match-text)">公式外試合</div>
+      </div>
+    </div>
+  `;
+}
+
+// ===== 日程モーダル ===========================
+function openDayModal(day) {
+  state.selectedDay = day;
+  const key = dateKey(state.year, state.month, day);
+  const dow = ['日','月','火','水','木','金','土'][(getFirstDay(state.year, state.month) + day - 1) % 7];
+  document.getElementById('dayModalTitle').textContent =
+    `${state.month+1}月${day}日（${dow}）`;
+  openModal('dayModal');
+}
+
+function setDayType(type) {
+  if (!state.selectedDay) return;
+  const key = dateKey(state.year, state.month, state.selectedDay);
+  if (type === 'none') delete state.schedule[key];
+  else state.schedule[key] = type;
+  closeModal('dayModal');
+  saveData();
+  renderScheduleCalendar();
+  renderScheduleSummary();
+  if (state.managers.length > 0) renderManagerList();
+}
+
+// ===== マネージャー ===========================
+function renderManagerList() {
+  const el = document.getElementById('managerList');
+  if (state.managers.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-text">マネージャーを追加してください</div></div>`;
+    return;
+  }
+  el.innerHTML = state.managers.map(m => {
+    const ngStr = m.ngDates.length > 0
+      ? m.ngDates.sort().map(d => `<span class="ng-badge">${parseInt(d.split('-')[2])}日</span>`).join('')
+      : '<span class="text-sm">なし</span>';
+    return `
+      <div class="manager-card">
+        <div class="manager-header">
+          <span class="manager-name">${m.name}</span>
+          <span class="manager-grade">${m.grade}年生</span>
+        </div>
+        <div class="text-sm">都合悪い日：</div>
+        <div class="ng-dates">${ngStr}</div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-outline" style="flex:1;padding:8px;" onclick="editManager('${m.id}')">✏️ 編集</button>
+          <button class="btn btn-danger" style="flex:1;padding:8px;" onclick="deleteManager('${m.id}')">🗑️ 削除</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderBalanceList() {
+  const el = document.getElementById('balanceList');
+  if (state.managers.length === 0) {
+    el.innerHTML = '<p class="text-sm">マネージャーを追加してください</p>';
+    return;
+  }
+  el.innerHTML = state.managers.map(m => {
+    const b = m.balance || 0;
+    const cls = b > 0 ? 'balance-positive' : (b < 0 ? 'balance-negative' : '');
+    const sign = b > 0 ? '+' : '';
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:14px;font-weight:600;">${m.name}</span>
+        <div style="text-align:right;">
+          <span class="${cls}" style="font-size:16px;">${sign}${b}</span>
+          <span class="text-sm">回</span>
+          <button onclick="adjustBalance('${m.id}',-1)" style="margin-left:8px;width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:white;cursor:pointer;">−</button>
+          <button onclick="adjustBalance('${m.id}',1)" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:white;cursor:pointer;">＋</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function adjustBalance(id, delta) {
+  const m = state.managers.find(x => x.id === id);
+  if (m) {
+    m.balance = (m.balance || 0) + delta;
+    saveData();
+    renderBalanceList();
+  }
+}
+
+function openAddManager() {
+  state.editingManagerId = null;
+  document.getElementById('managerModalTitle').textContent = 'マネージャーを追加';
+  document.getElementById('managerName').value = '';
+  document.getElementById('managerGrade').value = '1';
+  renderNgCalendar([]);
+  openModal('managerModal');
+}
+
+function editManager(id) {
+  const m = state.managers.find(x => x.id === id);
+  if (!m) return;
+  state.editingManagerId = id;
+  document.getElementById('managerModalTitle').textContent = 'マネージャーを編集';
+  document.getElementById('managerName').value = m.name;
+  document.getElementById('managerGrade').value = m.grade;
+  renderNgCalendar(m.ngDates);
+  openModal('managerModal');
+}
+
+function deleteManager(id) {
+  if (!confirm('このマネージャーを削除しますか？')) return;
+  state.managers = state.managers.filter(x => x.id !== id);
+  saveData();
+  renderManagerList();
+  renderBalanceList();
+  showToast('削除しました');
+}
+
+function saveManager() {
+  const name = document.getElementById('managerName').value.trim();
+  const grade = parseInt(document.getElementById('managerGrade').value);
+  if (!name) { showToast('名前を入力してください'); return; }
+  const ngDates = [];
+  document.querySelectorAll('.ng-day.ng').forEach(el => {
+    ngDates.push(el.dataset.date);
+  });
+  if (state.editingManagerId) {
+    const m = state.managers.find(x => x.id === state.editingManagerId);
+    if (m) { m.name = name; m.grade = grade; m.ngDates = ngDates; }
+  } else {
+    state.managers.push({
+      id: 'mgr_' + Date.now(),
+      name, grade, ngDates,
+      balance: 0,
+    });
+  }
+  saveData();
+  renderManagerList();
+  renderBalanceList();
+  closeModal('managerModal');
+  showToast('保存しました ✅');
+}
+
+function renderNgCalendar(selectedNgDates) {
+  const days = getDaysInMonth(state.year, state.month);
+  const firstDay = getFirstDay(state.year, state.month);
+  let html = '<tr>';
+  ['日','月','火','水','木','金','土'].forEach(d => html += `<th>${d}</th>`);
+  html += '</tr><tr>';
+  for (let i = 0; i < firstDay; i++) html += '<td><div class="ng-day empty"></div></td>';
+  let col = firstDay;
+  for (let d = 1; d <= days; d++) {
+    const key = dateKey(state.year, state.month, d);
+    const hasEvent = !!state.schedule[key];
+    const isNg = selectedNgDates.includes(key);
+    const cls = !hasEvent ? 'no-practice' : (isNg ? 'ng' : '');
+    const onclick = hasEvent ? `onclick="toggleNgDay(this,'${key}')"` : '';
+    html += `<td><div class="ng-day ${cls}" data-date="${key}" ${onclick}>${d}</div></td>`;
+    col++;
+    if (col % 7 === 0 && d < days) html += '</tr><tr>';
+  }
+  while (col % 7 !== 0) { html += '<td><div class="ng-day empty"></div></td>'; col++; }
+  html += '</tr>';
+  document.getElementById('ngCalendar').innerHTML = html;
+}
+
+function toggleNgDay(el, date) {
+  el.classList.toggle('ng');
+}
+
+// ===== 事前チェック ===========================
+function renderPreCheck() {
+  const days = getDaysInMonth(state.year, state.month);
+  let practice = 0, official = 0, match = 0;
+  for (let d = 1; d <= days; d++) {
+    const type = state.schedule[dateKey(state.year, state.month, d)] || 'none';
+    if (type === 'practice') practice++;
+    else if (type === 'official') official++;
+    else if (type === 'match') match++;
+  }
+  const checks = [
+    { ok: practice + official + match > 0, text: `予定が入力されている（部活${practice} / 公式${official} / 試合${match}）` },
+    { ok: state.managers.length >= 1, text: `マネージャーが登録されている（${state.managers.length}人）` },
+    { ok: state.managers.every(m => m.name), text: '全マネージャーの名前が入力されている' },
+  ];
+  document.getElementById('preCheckList').innerHTML = checks.map(c => `
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:18px;">${c.ok ? '✅' : '⚠️'}</span>
+      <span style="font-size:13px;color:${c.ok ? 'var(--text)' : 'var(--danger)'};">${c.text}</span>
+    </div>
+  `).join('');
+  document.getElementById('generateBtn').disabled = !checks.every(c => c.ok);
+}
+
+// ===== シフト生成 ===========================
+function generateShift(retry = false) {
+  const managers = state.managers;
+  const days = getDaysInMonth(state.year, state.month);
+  const practiceCount = parseInt(document.getElementById('practiceCount').value);
+  const matchCountVal = document.getElementById('matchCount').value;
+
+  // 部活日を種別ごとに収集
+  const practiceDays = [], officialDays = [], matchDays = [];
+  for (let d = 1; d <= days; d++) {
+    const key = dateKey(state.year, state.month, d);
+    const type = state.schedule[key] || 'none';
+    const dow = (getFirstDay(state.year, state.month) + d - 1) % 7;
+    const entry = { d, key, dow };
+    if (type === 'practice') practiceDays.push(entry);
+    else if (type === 'official') officialDays.push(entry);
+    else if (type === 'match') matchDays.push(entry);
+  }
+
+  const allDays = [...practiceDays, ...officialDays, ...matchDays].sort((a,b) => a.d - b.d);
+  const shift = {}; // key -> [managerId, ...]
+  const count = {}; // managerId -> {practice:0, match:0}
+  const matchCount = {}; // managerId -> 試合回数
+  const pairCount = {}; // "id1_id2" -> 回数
+
+  managers.forEach(m => {
+    count[m.id] = { practice: 0, match: 0, total: 0 };
+    matchCount[m.id] = 0;
+  });
+
+  // ランダムシード（retry時に変える）
+  const seed = retry ? Date.now() : (state.shift ? Date.now() : 0);
+
+  // --- 公式戦：全員 ---
+  officialDays.forEach(({ key }) => {
+    shift[key] = managers.map(m => m.id);
+    managers.forEach(m => count[m.id].total++);
+  });
+
+  // --- 試合（公式外）：平等に割当 ---
+  if (matchDays.length > 0) {
+    const needed = matchCountVal === 'all' ? managers.length : parseInt(matchCountVal);
+    const assigned = assignFair(matchDays, managers, needed, matchCount, pairCount, 'match', seed);
+    assigned.forEach(({ key, ids }) => {
+      shift[key] = ids;
+      ids.forEach(id => { count[id].total++; matchCount[id]++; });
+      updatePairCount(ids, pairCount);
+    });
+  }
+
+  // --- 通常部活：平等に割当 ---
+  if (practiceDays.length > 0) {
+    const needed = Math.min(practiceCount, managers.length);
+    const assigned = assignFair(practiceDays, managers, needed, count, pairCount, 'practice', seed + 1);
+    assigned.forEach(({ key, ids }) => {
+      shift[key] = ids;
+      ids.forEach(id => count[id].total++);
+      updatePairCount(ids, pairCount);
+    });
+  }
+
+  // --- 土日の休み数を集計 ---
+  const weekendRest = {};
+  managers.forEach(m => weekendRest[m.id] = 0);
+  for (let d = 1; d <= days; d++) {
+    const dow = (getFirstDay(state.year, state.month) + d - 1) % 7;
+    if (dow === 0 || dow === 6) { // 土日
+      const key = dateKey(state.year, state.month, d);
+      const type = state.schedule[key] || 'none';
+      if (type !== 'none') {
+        const assigned = shift[key] || [];
+        managers.forEach(m => {
+          if (!assigned.includes(m.id)) weekendRest[m.id]++;
+        });
+      }
+    }
+  }
+
+  // --- balance更新 ---
+  const totalEvents = allDays.length;
+  const ideal = totalEvents > 0 ? totalEvents / managers.length : 0;
+  managers.forEach(m => {
+    const diff = count[m.id].total - ideal;
+    m.balance = parseFloat(((m.balance || 0) + diff).toFixed(1));
+  });
+
+  state.shift = {
+    year: state.year,
+    month: state.month,
+    shift,
+    count,
+    matchCount,
+    weekendRest,
+    pairCount,
+  };
+  saveData();
+  renderManagerList();
+  renderBalanceList();
+  showToast('シフトを生成しました ✅');
+  // 結果タブに切替
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-result').classList.add('active');
+  document.querySelectorAll('.tab')[3].classList.add('active');
+  renderResult();
+}
+
+function assignFair(days, managers, needed, countRef, pairCount, type, seed) {
+  const result = [];
+  const tempCount = {};
+  managers.forEach(m => tempCount[m.id] = 0);
+
+  // shuffleでランダム性を付与
+  const shuffledDays = [...days];
+  seededShuffle(shuffledDays, seed);
+
+  for (const day of shuffledDays) {
+    // その日の利用可能マネ（NGでないもの）
+    const available = managers.filter(m => !m.ngDates.includes(day.key));
+    if (available.length === 0) {
+      result.push({ key: day.key, ids: [] });
+      continue;
+    }
+    const n = Math.min(needed, available.length);
+
+    // スコアでソート：前月balance + 今回の割当数 + ペア偏り
+    const scored = available.map(m => {
+      const balanceScore = (m.balance || 0) * 2;
+      const countScore = tempCount[m.id] * 3;
+      const jitter = seededRandom(seed + m.id.charCodeAt(0) + day.d) * 0.5;
+      return { m, score: balanceScore + countScore + jitter };
+    });
+    scored.sort((a, b) => a.score - b.score);
+
+    // 上位n人を選ぶが、ペア偏りを考慮して微調整
+    let selected = scored.slice(0, n).map(x => x.m);
+
+    // ペア偏り軽減：選んだ中にペア回数が多いペアがあれば入れ替え
+    if (n >= 2 && scored.length > n) {
+      selected = adjustForPairBalance(selected, scored.slice(n).map(x => x.m), pairCount);
+    }
+
+    const ids = selected.map(m => m.id);
+    result.push({ key: day.key, ids });
+    ids.forEach(id => tempCount[id]++);
+  }
+
+  // 日付順に戻す
+  result.sort((a, b) => parseInt(a.key.split('-')[2]) - parseInt(b.key.split('-')[2]));
+  return result;
+}
+
+function adjustForPairBalance(selected, candidates, pairCount) {
+  if (selected.length < 2 || candidates.length === 0) return selected;
+  let maxPairScore = getMaxPairScore(selected, pairCount);
+  let best = [...selected];
+  for (let i = 0; i < selected.length; i++) {
+    for (const cand of candidates) {
+      const trial = [...selected];
+      trial[i] = cand;
+      const score = getMaxPairScore(trial, pairCount);
+      if (score < maxPairScore) {
+        maxPairScore = score;
+        best = trial;
+      }
+    }
+  }
+  return best;
+}
+
+function getMaxPairScore(members, pairCount) {
+  let max = 0;
+  for (let i = 0; i < members.length; i++) {
+    for (let j = i + 1; j < members.length; j++) {
+      const key = [members[i].id, members[j].id].sort().join('_');
+      max = Math.max(max, pairCount[key] || 0);
+    }
+  }
+  return max;
+}
+
+function updatePairCount(ids, pairCount) {
+  for (let i = 0; i < ids.length; i++) {
+    for (let j = i + 1; j < ids.length; j++) {
+      const key = [ids[i], ids[j]].sort().join('_');
+      pairCount[key] = (pairCount[key] || 0) + 1;
+    }
+  }
+}
+
+function seededShuffle(arr, seed) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(seededRandom(seed + i) * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function seededRandom(seed) {
+  const x = Math.sin(seed + 1) * 10000;
+  return x - Math.floor(x);
+}
+
+// ===== 結果表示 ===========================
+function renderResult() {
+  if (!state.shift) return;
+  const { shift, count, matchCount, weekendRest } = state.shift;
+  const { year, month } = state;
+  const days = getDaysInMonth(year, month);
+  const firstDay = getFirstDay(year, month);
+
+  // カレンダー表示
+  let calHtml = '<table class="result-calendar"><tr>';
+  ['日','月','火','水','木','金','土'].forEach(d => calHtml += `<th>${d}</th>`);
+  calHtml += '</tr><tr>';
+  for (let i = 0; i < firstDay; i++) calHtml += '<td></td>';
+  let col = firstDay;
+  for (let d = 1; d <= days; d++) {
+    const key = dateKey(year, month, d);
+    const type = state.schedule[key] || 'none';
+    const ids = shift[key] || [];
+    const names = ids.map(id => {
+      const m = state.managers.find(x => x.id === id);
+      return m ? m.name.split(' ')[0].slice(0,3) : '';
+    });
+    let typeCls = '', emoji = '';
+    if (type === 'practice') { typeCls = 'r-practice'; emoji = '🏃'; }
+    else if (type === 'official') { typeCls = 'r-official'; emoji = '🏆'; }
+    else if (type === 'match') { typeCls = 'r-match'; emoji = '⚽'; }
+    const dow = (firstDay + d - 1) % 7;
+    const isSun = dow === 0, isSat = dow === 6;
+    const color = isSun ? '#ef4444' : (isSat ? '#3b82f6' : 'var(--text)');
+    calHtml += `<td>
+      <div class="result-day ${typeCls}" style="${type==='none'?'min-height:40px;':''}">
+        <span class="r-date" style="color:${color}">${d}</span>
+        ${emoji ? `<span style="font-size:9px;">${emoji}</span>` : ''}
+        ${names.map(n => `<span class="r-name">${n}</span>`).join('')}
+      </div>
+    </td>`;
+    col++;
+    if (col % 7 === 0 && d < days) calHtml += '</tr><tr>';
+  }
+  while (col % 7 !== 0) { calHtml += '<td></td>'; col++; }
+  calHtml += '</tr></table>';
+
+  // 統計
+  const statsHtml = `
+    <div class="stats-grid">
+      ${state.managers.map(m => {
+        const c = count[m.id] || { total: 0 };
+        const mc = matchCount[m.id] || 0;
+        const wr = weekendRest[m.id] || 0;
+        const b = m.balance || 0;
+        const sign = b > 0 ? '+' : '';
+        return `
+          <div class="stat-card">
+            <div class="stat-name">${m.name}</div>
+            <div class="stat-row"><span>合計</span><span class="stat-num">${c.total}回</span></div>
+            <div class="stat-row"><span>試合</span><span class="stat-num">${mc}回</span></div>
+            <div class="stat-row"><span>土日休</span><span class="stat-num">${wr}回</span></div>
+            <div class="stat-row"><span>来月B</span><span class="${b >= 0 ? 'balance-positive' : 'balance-negative'}">${sign}${b}</span></div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  document.getElementById('resultContent').innerHTML = `
+    <div class="card">
+      <div class="card-title">📅 ${year}年${month+1}月 シフト</div>
+      ${calHtml}
+      <div class="divider"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px;">
+        <span style="background:var(--practice);padding:2px 8px;border-radius:4px;color:var(--practice-text);">🏃 通常部活</span>
+        <span style="background:var(--official);padding:2px 8px;border-radius:4px;color:var(--official-text);">🏆 公式戦</span>
+        <span style="background:var(--match);padding:2px 8px;border-radius:4px;color:var(--match-text);">⚽ 試合</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 担当回数・統計</div>
+      ${statsHtml}
+    </div>
+    <div class="card">
+      <div class="card-title">📤 画像出力・共有</div>
+      <button class="btn btn-secondary btn-block" onclick="generateImage()" style="margin-bottom:8px;">
+        🖼️ 画像を生成する
+      </button>
+      <div id="imagePreview"></div>
+    </div>
+  `;
+}
+
+// ===== 画像生成 ===========================
+function generateImage() {
+  const canvas = document.getElementById('outputCanvas');
+  const ctx = canvas.getContext('2d');
+  const { year, month } = state;
+  const days = getDaysInMonth(year, month);
+  const firstDay = getFirstDay(year, month);
+  const { shift } = state.shift;
+
+  // キャンバスサイズ
+  const cellW = 100, cellH = 80;
+  const headerH = 80, titleH = 60;
+  const cols = 7;
+  const rows = Math.ceil((firstDay + days) / 7) + 1;
+  canvas.width = cellW * cols;
+  canvas.height = titleH + headerH + cellH * (rows - 1) + 40;
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // タイトル
+  // タイトルグラデーション
+  const titleGrad = ctx.createLinearGradient(0, 0, canvas.width, titleH);
+  titleGrad.addColorStop(0, '#1a1a2e');
+  titleGrad.addColorStop(0.6, '#0f3460');
+  titleGrad.addColorStop(1, '#16213e');
+  ctx.fillStyle = titleGrad;
+  ctx.fillRect(0, 0, canvas.width, titleH);
+  // オレンジアクセントライン
+  const lineGrad = ctx.createLinearGradient(0, 0, canvas.width, 0);
+  lineGrad.addColorStop(0, '#ff6b00');
+  lineGrad.addColorStop(1, '#ffd700');
+  ctx.fillStyle = lineGrad;
+  ctx.fillRect(0, titleH - 3, canvas.width, 3);
+  ctx.fillStyle = 'white';
+  ctx.font = 'bold 22px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${year}年${month + 1}月 シフト表`, canvas.width / 2, 36);
+  const nameStr = state.managers.map(m => m.name).join(' / ');
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.font = '11px sans-serif';
+  ctx.fillText(nameStr, canvas.width / 2, 54);
+
+  // 曜日ヘッダー
+  const dayNames = ['日','月','火','水','木','金','土'];
+  const dayColors = ['#ef4444','#e2e8f0','#e2e8f0','#e2e8f0','#e2e8f0','#e2e8f0','#60a5fa'];
+  const dayBgs = ['#2a1a1a','#1e293b','#1e293b','#1e293b','#1e293b','#1e293b','#1a2a3a'];
+  for (let i = 0; i < 7; i++) {
+    ctx.fillStyle = dayBgs[i];
+    ctx.fillRect(i * cellW, titleH, cellW, headerH / 2);
+    ctx.fillStyle = dayColors[i];
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(dayNames[i], i * cellW + cellW / 2, titleH + 22);
+  }
+
+  // マネ凡例
+  ctx.fillStyle = '#f0f0eb';
+  ctx.fillRect(0, titleH + headerH / 2, canvas.width, headerH / 2);
+  const colors = ['#ff6b00','#10b981','#3b82f6','#8b5cf6','#f59e0b'];
+  state.managers.forEach((m, i) => {
+    const x = 10 + i * Math.floor(canvas.width / state.managers.length);
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.fillRect(x, titleH + headerH / 2 + 8, 14, 14);
+    ctx.fillStyle = '#374151';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(m.name, x + 18, titleH + headerH / 2 + 20);
+  });
+
+  // セル
+  let col = firstDay, row = 0;
+  for (let pad = 0; pad < firstDay; pad++) {
+    const x = pad * cellW, y = titleH + headerH + row * cellH;
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(x, y, cellW, cellH);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.strokeRect(x, y, cellW, cellH);
+  }
+
+  for (let d = 1; d <= days; d++) {
+    const key = dateKey(year, month, d);
+    const type = state.schedule[key] || 'none';
+    const ids = shift[key] || [];
+    const x = col * cellW;
+    const y = titleH + headerH + row * cellH;
+
+    // セル背景
+    let bg = '#ffffff';
+    if (type === 'practice') bg = '#dbeafe';
+    else if (type === 'official') bg = '#fce7f3';
+    else if (type === 'match') bg = '#dcfce7';
+    ctx.fillStyle = bg;
+    ctx.fillRect(x, y, cellW, cellH);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.strokeRect(x, y, cellW, cellH);
+
+    // 日付
+    const isSun = col === 0, isSat = col === 6;
+    ctx.fillStyle = isSun ? '#ef4444' : (isSat ? '#3b82f6' : '#1e293b');
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(d, x + 6, y + 18);
+
+    // イベント種別
+    if (type !== 'none') {
+      let typeLabel = '', labelBg = '';
+      if (type === 'practice') { typeLabel = '部活'; labelBg = '#3b82f6'; }
+      else if (type === 'official') { typeLabel = '公式'; labelBg = '#ec4899'; }
+      else if (type === 'match') { typeLabel = '試合'; labelBg = '#10b981'; }
+      ctx.fillStyle = labelBg;
+      ctx.beginPath();
+      ctx.roundRect(x + cellW - 34, y + 4, 30, 16, 4);
+      ctx.fill();
+      ctx.fillStyle = 'white';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(typeLabel, x + cellW - 19, y + 16);
+    }
+
+    // 担当者
+    if (ids.length > 0) {
+      ids.forEach((id, i) => {
+        const m = state.managers.find(x => x.id === id);
+        if (!m) return;
+        const mIdx = state.managers.findIndex(x => x.id === id);
+        ctx.fillStyle = colors[mIdx % colors.length];
+        ctx.beginPath();
+        ctx.roundRect(x + 4, y + 24 + i * 17, cellW - 8, 15, 4);
+        ctx.fill();
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        const dispName = m.name.length > 5 ? m.name.slice(0,5) : m.name;
+        ctx.fillText(dispName, x + cellW / 2, y + 35 + i * 17);
+      });
+    }
+
+    col++;
+    if (col >= 7) { col = 0; row++; }
+  }
+
+  // フッター
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('作成：マネプラアプリ', canvas.width / 2, canvas.height - 12);
+
+  // プレビュー表示
+  const dataUrl = canvas.toDataURL('image/png');
+  document.getElementById('imagePreview').innerHTML = `
+    <img src="${dataUrl}" class="output-preview" id="previewImg">
+    <div class="share-btns">
+      <a href="${dataUrl}" download="shift_${year}_${String(month+1).padStart(2,'0')}.png">
+        <button class="btn btn-primary btn-block">💾 保存する</button>
+      </a>
+      <button class="btn btn-secondary btn-block" onclick="shareImage('${dataUrl}')">📤 共有する</button>
+    </div>
+    <p class="text-sm text-center mt-8">📱 「保存する」→ カメラロールに保存 → LINEで送付</p>
+  `;
+  showToast('画像を生成しました！');
+}
+
+async function shareImage(dataUrl) {
+  try {
+    const blob = await (await fetch(dataUrl)).blob();
+    const file = new File([blob], 'shift.png', { type: 'image/png' });
+    if (navigator.share && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'シフト表' });
+    } else {
+      showToast('「保存する」からダウンロードしてください');
+    }
+  } catch(e) {
+    showToast('「保存する」からダウンロードしてください');
+  }
+}
+
+// ===== モーダル ===========================
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', (e) => {
+    if (e.target === el) el.classList.remove('open');
+  });
+});
+
+// ===== トースト ===========================
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ===== 初期データ（サンプル） ===========================
+// 何もない場合はガイドのみ
+</script>
+</body>
+</html>
